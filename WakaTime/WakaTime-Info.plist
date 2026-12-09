@@ -6,6 +6,8 @@
 	<string></string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>WakaTime reads the address of the active tab in Helium to record which site you are on. It never records incognito windows.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

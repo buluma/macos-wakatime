@@ -20,6 +20,8 @@ targets:
       MARKETING_VERSION: local-build
       INFOPLIST_FILE: WakaTime/WakaTime-Info.plist
       GENERATE_INFOPLIST_FILE: YES
+      # The hardened runtime refuses Apple Events without the automation entitlement (WAKA-117).
+      CODE_SIGN_ENTITLEMENTS: WakaTime/WakaTime.entitlements
       CODE_SIGN_STYLE: Automatic
       DEVELOPMENT_TEAM: ${SV_DEVELOPMENT_TEAM}
       ENABLE_HARDENED_RUNTIME: YES
