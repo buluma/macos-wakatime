@@ -50,16 +50,39 @@ class MonitoringManager {
 
         if isAppBrowser(app) {
             return browserCapture(
-                url: currentBrowserUrl(for: app, activeWindow),
+                tab: ChromiumTabReader.shared.read(app),
+                accessibilityUrl: { currentBrowserUrl(for: app, activeWindow) },
                 isAllowed: FilterManager.filterBrowsedSites,
-                domainPreference: PropertiesManager.domainPreference
-            ) { url in
-                language(for: app, activeWindow, url: url)
-            }
+                domainPreference: PropertiesManager.domainPreference,
+                language: { url in language(for: app, activeWindow, url: url) }
+            )
         }
 
         guard let heartbeat = heartbeatData(app, activeWindow) else { return .unavailable }
         return .captured(heartbeat)
+    }
+
+    // Prefers the address Apple Events read from the browser's active tab, falling back to Accessibility when
+    // they give none. An incognito window is reported like a filtered site, so nothing is sent for it and the
+    // previous site is not replayed in its place; Accessibility is not asked, as it would read the private
+    // tab's address (WAKA-117).
+    static func browserCapture(
+        tab: ChromiumTabReader.Result,
+        accessibilityUrl: () -> String?,
+        isAllowed: (String) -> Bool,
+        domainPreference: PropertiesManager.DomainPreferenceType,
+        language: (String) -> String?
+    ) -> HeartbeatCapture {
+        let url: String?
+        switch tab {
+            case .incognito:
+                return .filtered
+            case .url(let address):
+                url = address
+            case .unavailable:
+                url = accessibilityUrl()
+        }
+        return browserCapture(url: url, isAllowed: isAllowed, domainPreference: domainPreference, language: language)
     }
 
     // Builds a browser heartbeat from one read of the address, so the filter decision and the entity, project,
@@ -714,7 +737,7 @@ struct HeartbeatData: Equatable {
 // What one look at the active window found.
 enum HeartbeatCapture: Equatable {
     case captured(HeartbeatData)
-    // A browser is on a site the filter excludes: nothing may be recorded for it.
+    // A browser is on a site the filter excludes, or in an incognito window: nothing may be recorded for it.
     case filtered
     // Accessibility could not read the window, often only for a moment.
     case unavailable
