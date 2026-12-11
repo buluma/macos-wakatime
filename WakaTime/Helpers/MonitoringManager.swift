@@ -668,7 +668,7 @@ class MonitoringManager {
 
     static func domainFromUrl(_ url: String) -> String? {
         guard let host = URL(stringWithoutScheme: url)?.host else { return nil }
-        let domain = host.replacingOccurrences(of: "^www.", with: "", options: .regularExpression)
+        let domain = host.replacingOccurrences(of: "^www\\.", with: "", options: .regularExpression)
         guard let port = URL(stringWithoutScheme: url)?.port else { return domain }
         return "\(domain):\(port)"
     }
