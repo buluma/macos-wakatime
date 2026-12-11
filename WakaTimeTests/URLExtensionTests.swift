@@ -43,4 +43,11 @@ final class URLExtensionTests: XCTestCase {
         XCTAssertEqual(MonitoringManager.domainFromUrl("https://www.github.com/buluma"), "github.com")
         XCTAssertEqual(MonitoringManager.domainFromUrl("http://localhost:3000/"), "localhost:3000")
     }
+
+    func testDomainFromUrlStripsOnlyLiteralWWWDotPrefix() {
+        XCTAssertEqual(MonitoringManager.domainFromUrl("www.github.com/buluma"), "github.com")
+        XCTAssertEqual(MonitoringManager.domainFromUrl("www2.example.gov/page"), "www2.example.gov")
+        XCTAssertEqual(MonitoringManager.domainFromUrl("www-01.ibm.com/support"), "www-01.ibm.com")
+        XCTAssertEqual(MonitoringManager.domainFromUrl("wwwhatsnew.com"), "wwwhatsnew.com")
+    }
 }
